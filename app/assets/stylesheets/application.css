@@ -8,3 +8,12 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+:root {
+    color: bisque;
+}
+
+body {
+    background-color: rgb(59, 74, 104);
+}
+
