@@ -1,10 +1,15 @@
-#title.font-semibold.grid.grid-cols-6.mb-6.grid
+#title.font-semibold.grid.grid-cols-6.mb-6
     .col-start-2.col-end-6
-        %h1.text-6xl.font-bold.text-center Games Look Up!
+        %h1.text-6xl.font-bold.text-center
+            Games Look Up!
 
-%p.mb-5.max-w-2xl.px-4.text-xl.font-semibold.flex.justify-center h(
-    This website will display video games with a name as closely matched as the
-    you provide, in the order of which they were released.<br /><br />
-    <b><u>NOTE:</u> The search IS NOT PERFECT</b>, and is still a work in
-    progress. You might have games listed that do not relate to your search at
-    all appear in your results.)
+%div.mb-5.max-w-2xl.px-4.text-xl.font-semibold.grid.grid-cols-6
+    %p.col-start-1.col-end-7.text-justify
+        This website will display video games with a name as closely matched as the
+        you provide, in the order of which they were released.
+    %p.col-start-1.col-end-7.text-justify
+        %span.font-extrabold.underline.text-2xl NOTE:
+        The search IS NOT PERFECT, and is still a work in progress.
+    %p.col-start-1.col-end-7.text-justify
+        You might have games listed that do not relate to your search at
+        all appear in your results.
