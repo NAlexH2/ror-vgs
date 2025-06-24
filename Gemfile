@@ -69,3 +69,5 @@ gem "tailwindcss-rails", "~> 4.2"
 gem "haml"
 
 gem "ruby-apicalypse"
+
+gem "google-cloud-vision"

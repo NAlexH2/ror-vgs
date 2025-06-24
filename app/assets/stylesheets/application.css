@@ -21,3 +21,16 @@ p {
     margin-bottom: 0.9rem;
 }
 
+a,
+h1,
+h3 {
+    color: rgb(255, 255, 255);
+}
+
+li {
+    list-style-type: none;
+    border: #777 solid 4px;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+}

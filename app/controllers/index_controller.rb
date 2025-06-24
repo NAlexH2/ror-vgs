@@ -2,7 +2,7 @@ class IndexController < ApplicationController
   require "apicalypse"
   require "date"
   def index
-    @games = params[:games].presence || []
+    @games = session[:games] || []
   end
 
   def produce
@@ -11,8 +11,8 @@ class IndexController < ApplicationController
     params_max_result = params[:limit].to_i
     params_max_result = 10 if params_max_result > 10 || params_max_result <= 0
     @games = get_igdb_search(game_name, params_max_result)
-
-    redirect_to root_path(games: @games)
+    session[:games] = @games
+    redirect_to root_path
   end
 
   private
@@ -45,7 +45,27 @@ class IndexController < ApplicationController
     JSON.parse(response.body)["access_token"]
   end
 
+
+  def analyze_box_art(file_url)
+    unless file_url.include?("nocover.png")
+      client = Google::Cloud::Vision.image_annotator
+      image = { source: {image_uri: file_url} }
+      response = client.label_detection(image: image)
+      labels = response.response[0].label_annotations
+      label_arr = []
+
+      labels.each do |label|
+        label_arr << label.description
+      end
+
+      label_arr = label_arr.join(", ")
+      return label_arr
+    end
+    "No alt text available"
+  end
+
   def get_igdb_search(game_name, limit)
+    @games = []
     auth_token = get_igdb_auth_token
     uri = URI('https://api.igdb.com/v4/games/')
     api_query = "?where=first_release_date!=null&fields=id,name,first_release_date,aggregated_rating,platforms.name,age_ratings.category,age_ratings.rating,cover.url&limit=#{limit}&search=#{game_name}"
@@ -60,7 +80,7 @@ class IndexController < ApplicationController
     json_response = JSON[response.body].sort_by{ |g| g["first_release_date"] }
 
     for g in json_response do
-      g["first_release_date"] = Time.at(g["first_release_date"]).strftime("%Y-%m-%d %H:%M:%S ")
+      g["first_release_date"] = Time.at(g["first_release_date"]).strftime("%Y-%m-%d")
       if g["age_ratings"].present?
         g["age_ratings"] = g["age_ratings"].select{ |rating| rating["category"] == 1 }
         if g["age_ratings"].length > 0
@@ -73,8 +93,10 @@ class IndexController < ApplicationController
       if g["cover"].present? and g["cover"].length > 0
         g["cover"]["url"] = g["cover"]["url"].sub!("t_thumb", "t_cover_big_2x")
         g["cover"]["url"] = "https:#{g["cover"]["url"]}"
+        g["cover"]["alt_text"] = JSON.parse(analyze_box_art(g["cover"]["url"]))
       end
     end
     json_response
   end
+
 end

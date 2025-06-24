@@ -33,15 +33,45 @@
         }/
 
 
-
-- if @games.present?
-    %h2 Results:
-    %ul
+%ul.mx-auto.px-20.pt-5.max-w-3xl.mb-8
+    - if @games.present?
+        %h1.text-4xl.text-center.pt-5.underline Results
         - @games.each do |game|
-            %li= "name #{game["name"]}"
-            %li= "rating #{game["aggregated_rating"]}"
-            %li= "cover #{game["cover"]["url"]}"
-            -if game["age_rating"].present? and game["age_rating"].length > 0
-                %li= "age rating #{game["age_rating"][0]["rating"]}"
-            -# - @game["platforms"].each do |platform|
-                %li= "platform #{platform["name"]}"
+            %li.border-gray-500.border-2.border-rounded
+                %h3.font-bold.text-2xl.text-center.my-4= game["name"]
+                .m-4.flex
+                    .ml-4{class: "max-w-[260px]"}
+                        %p.font-bold.text-lg.underline
+                            Release Date:
+                        %p.ml-2= game["first_release_date"]
+                        %p.font-bold.text-lg.underline
+                            Critics Score:
+                        - if game["aggregated_rating"]
+                            %p.ml-2
+                                = "#{game["aggregated_rating"]} out of 100"
+                        - else
+                            %div{class: "max-w-[150px]"}
+                                %p.font-bold.text-lg.text-purple-400.pl-2
+                                    Critic reviews missing from IGDB
+                        %p.font-bold.text-lg.underline.text
+                            Available Platforms:
+                        - if game["platforms"].present?
+                            - game["platforms"].each do |platform|
+                                %p.ml-2= platform["name"]
+                        %p.font-bold.text-lg.underline.mb-2
+                            ESRB Rating:
+                        - if game["age_ratings"].present? && game["age_ratings"].length > 0
+                            - game["age_ratings"].each do |age_rating|
+                                = image_tag age_rating["rating"], class: "ml-2"
+                        - else
+                            %div{class: "max-w-[150px]"}
+                                %p.font-bold.text-lg.text-purple-400.ml-2
+                                    ESRB rating missing from IGDB
+                    .ml-10.flex.flex-col
+                        %p.font-bold.text-lg.underline.mb-2
+                            Cover Art:
+                        - if game["cover"].present? && game["cover"]["url"].present?
+                            %div.pl-2.w-auto.max-h-96= image_tag game["cover"]["url"],
+                            {class: "pl-2 w-auto max-h-96",
+                            alt: game["cover"]["alt_text"],
+                            title: game["cover"]["alt_text"]}
