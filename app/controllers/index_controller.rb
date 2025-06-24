@@ -46,22 +46,23 @@ class IndexController < ApplicationController
   end
 
 
-  def analyze_box_art(image_url)
-    unless image_url.include?("nocover.png")
-      client = Google::Cloud::Vision.image_annotator
-      response = client.label_detection(image: image_url)
-      labels = response.response[0].label_annotations
-      label_arr = []
-
-      labels.each do |label|
-        label_arr << label.description
-      end
-
-      label_arr = label_arr.join(", ")
-      return label_arr
-    end
-    "No alt text available"
-  end
+  # Tackle another time... Sad.
+  # def analyze_box_art(image_url)
+  #   unless image_url.include?("nocover.png")
+  #     client = Google::Cloud::Vision.image_annotator
+  #     response = client.label_detection(image: image_url)
+  #     labels = response.response[0].label_annotations
+  #     label_arr = []
+  #
+  #     labels.each do |label|
+  #       label_arr << label.description
+  #     end
+  #
+  #     label_arr = label_arr.join(", ")
+  #     return label_arr
+  #   end
+  #   "No alt text available"
+  # end
 
   def get_igdb_search(game_name, limit)
     @games = []
@@ -92,7 +93,7 @@ class IndexController < ApplicationController
       if g["cover"].present? and g["cover"].length > 0
         g["cover"]["url"] = g["cover"]["url"].sub!("t_thumb", "t_cover_big_2x")
         g["cover"]["url"] = "https:#{g["cover"]["url"]}"
-        g["cover"]["alt_text"] = JSON.parse(analyze_box_art(g["cover"]["url"]))
+        # g["cover"]["alt_text"] = JSON.parse(analyze_box_art(g["cover"]["url"]))
       end
     end
     json_response
