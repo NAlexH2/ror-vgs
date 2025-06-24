@@ -35,8 +35,8 @@ class IndexController < ApplicationController
       end
     end
   def get_igdb_auth_token
-    uri = URI("https://id.twitch.tv/oauth2/token?client_id=#{ENV['IGDB_CLIENT_KEY']}" \
-                "&client_secret=#{ENV['IGDB_SECRET_KEY']}" \
+    uri = URI("https://id.twitch.tv/oauth2/token?client_id=#{ENV["IGDB_CLIENT_KEY"]}" \
+                "&client_secret=#{ENV["IGDB_SECRET_KEY"]}" \
                 "&grant_type=client_credentials")
     https = Net::HTTP.new(uri.host, uri.port)
     https.use_ssl = true
@@ -49,7 +49,7 @@ class IndexController < ApplicationController
   def analyze_box_art(file_url)
     unless file_url.include?("nocover.png")
       client = Google::Cloud::Vision.image_annotator
-      image = { source: {image_uri: file_url} }
+      image = { source: { image_uri: file_url } }
       response = client.label_detection(image: image)
       labels = response.response[0].label_annotations
       label_arr = []
@@ -67,22 +67,22 @@ class IndexController < ApplicationController
   def get_igdb_search(game_name, limit)
     @games = []
     auth_token = get_igdb_auth_token
-    uri = URI('https://api.igdb.com/v4/games/')
+    uri = URI("https://api.igdb.com/v4/games/")
     api_query = "?where=first_release_date!=null&fields=id,name,first_release_date,aggregated_rating,platforms.name,age_ratings.category,age_ratings.rating,cover.url&limit=#{limit}&search=#{game_name}"
     https = Net::HTTP.new(uri.host, uri.port)
     https.use_ssl = true
     request = Net::HTTP::Post.new(uri+api_query)
-    request['Client-ID']      = ENV['IGDB_CLIENT_KEY']
-    request['Authorization']  = "Bearer #{auth_token}"
-    request['X-User-Agent']   = 'ruby-apicalypse'
+    request["Client-ID"]      = ENV["IGDB_CLIENT_KEY"]
+    request["Authorization"]  = "Bearer #{auth_token}"
+    request["X-User-Agent"]   = "ruby-apicalypse"
 
     response = https.request(request)
-    json_response = JSON[response.body].sort_by{ |g| g["first_release_date"] }
+    json_response = JSON[response.body].sort_by { |g| g["first_release_date"] }
 
     for g in json_response do
       g["first_release_date"] = Time.at(g["first_release_date"]).strftime("%Y-%m-%d")
       if g["age_ratings"].present?
-        g["age_ratings"] = g["age_ratings"].select{ |rating| rating["category"] == 1 }
+        g["age_ratings"] = g["age_ratings"].select { |rating| rating["category"] == 1 }
         if g["age_ratings"].length > 0
           g["age_ratings"][0]["rating"] = rating_img_producer(g["age_ratings"][0]["rating"])
         end
@@ -98,5 +98,4 @@ class IndexController < ApplicationController
     end
     json_response
   end
-
 end
