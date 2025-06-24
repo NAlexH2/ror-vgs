@@ -38,4 +38,10 @@
     %h2 Results:
     %ul
         - @games.each do |game|
-            %li= game
+            %li= "name #{game["name"]}"
+            %li= "rating #{game["aggregated_rating"]}"
+            %li= "cover #{game["cover"]["url"]}"
+            -if game["age_rating"].present? and game["age_rating"].length > 0
+                %li= "age rating #{game["age_rating"][0]["rating"]}"
+            -# - @game["platforms"].each do |platform|
+                %li= "platform #{platform["name"]}"
