@@ -49,7 +49,7 @@ class IndexController < ApplicationController
   def analyze_box_art(file_url)
     unless file_url.include?("nocover.png")
       client = Google::Cloud::Vision.image_annotator
-      image = { source: { image_uri: file_url } }
+      image = { source: { URL: file_url } }
       response = client.label_detection(image: image)
       labels = response.response[0].label_annotations
       label_arr = []
